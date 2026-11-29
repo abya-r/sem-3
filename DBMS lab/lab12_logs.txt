@@ -1,0 +1,812 @@
+mysql> CREATE DATABASE IF NOT EXISTS lab12_251b010;
+Query OK, 1 row affected (0.01 sec)
+
+mysql> USE lab12_251b010;
+Database changed
+mysql> 
+mysql> DROP TABLE IF EXISTS EMPLOYEE;
+Query OK, 0 rows affected, 1 warning (0.01 sec)
+
+mysql> 
+mysql> CREATE TABLE EMPLOYEE (
+    ->     Emp_ID     INT PRIMARY KEY,
+    ->     Emp_Name   VARCHAR(30),
+    ->     Department VARCHAR(20),
+    ->     Salary     DECIMAL(10,2)
+    -> );
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> 
+mysql> INSERT INTO EMPLOYEE (Emp_ID, Emp_Name, Department, Salary) VALUES
+    -> (101, 'Amit',  'IT',    60000),
+    -> (102, 'Rahul', 'IT',    45000),
+    -> (103, 'Neha',  'IT',    75000),
+    -> (104, 'Priya', 'HR',    50000),
+    -> (105, 'Karan', 'HR',    40000),
+    -> (106, 'Sneha', 'HR',    65000),
+    -> (107, 'Ravi',  'Sales', 35000),
+    -> (108, 'Ankit', 'Sales', 55000),
+    -> (109, 'Meera', 'IT',    60000),
+    -> (110, 'Arjun', 'Sales', 55000),
+    -> (111, 'Pooja', 'HR',    50000),
+    -> (112, 'Vikas', 'IT',    52000);
+Query OK, 12 rows affected (0.01 sec)
+Records: 12  Duplicates: 0  Warnings: 0
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        ROW_NUMBER() OVER (
+    ->            ORDER BY Salary DESC, Emp_ID
+    ->        ) AS Row_No
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+--------+
+| Emp_ID | Emp_Name | Department | Salary   | Row_No |
++--------+----------+------------+----------+--------+
+|    103 | Neha     | IT         | 75000.00 |      1 |
+|    106 | Sneha    | HR         | 65000.00 |      2 |
+|    101 | Amit     | IT         | 60000.00 |      3 |
+|    109 | Meera    | IT         | 60000.00 |      4 |
+|    108 | Ankit    | Sales      | 55000.00 |      5 |
+|    110 | Arjun    | Sales      | 55000.00 |      6 |
+|    112 | Vikas    | IT         | 52000.00 |      7 |
+|    104 | Priya    | HR         | 50000.00 |      8 |
+|    111 | Pooja    | HR         | 50000.00 |      9 |
+|    102 | Rahul    | IT         | 45000.00 |     10 |
+|    105 | Karan    | HR         | 40000.00 |     11 |
+|    107 | Ravi     | Sales      | 35000.00 |     12 |
++--------+----------+------------+----------+--------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        RANK() OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Salary DESC
+    ->        ) AS Dept_Rank
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+-----------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Rank |
++--------+----------+------------+----------+-----------+
+|    106 | Sneha    | HR         | 65000.00 |         1 |
+|    104 | Priya    | HR         | 50000.00 |         2 |
+|    111 | Pooja    | HR         | 50000.00 |         2 |
+|    105 | Karan    | HR         | 40000.00 |         4 |
+|    103 | Neha     | IT         | 75000.00 |         1 |
+|    101 | Amit     | IT         | 60000.00 |         2 |
+|    109 | Meera    | IT         | 60000.00 |         2 |
+|    112 | Vikas    | IT         | 52000.00 |         4 |
+|    102 | Rahul    | IT         | 45000.00 |         5 |
+|    108 | Ankit    | Sales      | 55000.00 |         1 |
+|    110 | Arjun    | Sales      | 55000.00 |         1 |
+|    107 | Ravi     | Sales      | 35000.00 |         3 |
++--------+----------+------------+----------+-----------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        DENSE_RANK() OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Salary DESC
+    ->        ) AS Salary_Rank
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+-------------+
+| Emp_ID | Emp_Name | Department | Salary   | Salary_Rank |
++--------+----------+------------+----------+-------------+
+|    106 | Sneha    | HR         | 65000.00 |           1 |
+|    104 | Priya    | HR         | 50000.00 |           2 |
+|    111 | Pooja    | HR         | 50000.00 |           2 |
+|    105 | Karan    | HR         | 40000.00 |           3 |
+|    103 | Neha     | IT         | 75000.00 |           1 |
+|    101 | Amit     | IT         | 60000.00 |           2 |
+|    109 | Meera    | IT         | 60000.00 |           2 |
+|    112 | Vikas    | IT         | 52000.00 |           3 |
+|    102 | Rahul    | IT         | 45000.00 |           4 |
+|    108 | Ankit    | Sales      | 55000.00 |           1 |
+|    110 | Arjun    | Sales      | 55000.00 |           1 |
+|    107 | Ravi     | Sales      | 35000.00 |           2 |
++--------+----------+------------+----------+-------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> WITH Ranked AS (
+    ->     SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->            DENSE_RANK() OVER (
+    ->                PARTITION BY Department
+    ->                ORDER BY Salary DESC
+    ->            ) AS Salary_Rank
+    ->     FROM EMPLOYEE
+    -> )
+    -> SELECT Emp_ID, Emp_Name, Department, Salary
+    -> FROM Ranked
+    -> WHERE Salary_Rank = 2;
++--------+----------+------------+----------+
+| Emp_ID | Emp_Name | Department | Salary   |
++--------+----------+------------+----------+
+|    104 | Priya    | HR         | 50000.00 |
+|    111 | Pooja    | HR         | 50000.00 |
+|    101 | Amit     | IT         | 60000.00 |
+|    109 | Meera    | IT         | 60000.00 |
+|    107 | Ravi     | Sales      | 35000.00 |
++--------+----------+------------+----------+
+5 rows in set (0.00 sec)
+
+mysql> 
+mysql> WITH Ranked AS (
+    ->     SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->            DENSE_RANK() OVER (
+    ->                PARTITION BY Department
+    ->                ORDER BY Salary DESC
+    ->            ) AS Salary_Rank
+    ->     FROM EMPLOYEE
+    -> )
+    -> SELECT *
+    -> FROM Ranked
+    -> WHERE Salary_Rank <= 2;
++--------+----------+------------+----------+-------------+
+| Emp_ID | Emp_Name | Department | Salary   | Salary_Rank |
++--------+----------+------------+----------+-------------+
+|    106 | Sneha    | HR         | 65000.00 |           1 |
+|    104 | Priya    | HR         | 50000.00 |           2 |
+|    111 | Pooja    | HR         | 50000.00 |           2 |
+|    103 | Neha     | IT         | 75000.00 |           1 |
+|    101 | Amit     | IT         | 60000.00 |           2 |
+|    109 | Meera    | IT         | 60000.00 |           2 |
+|    108 | Ankit    | Sales      | 55000.00 |           1 |
+|    110 | Arjun    | Sales      | 55000.00 |           1 |
+|    107 | Ravi     | Sales      | 35000.00 |           2 |
++--------+----------+------------+----------+-------------+
+9 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        SUM(Salary) OVER () AS Total_Salary
+    -> FROM EMPLOYEE;
++--------+----------+----------+--------------+
+| Emp_ID | Emp_Name | Salary   | Total_Salary |
++--------+----------+----------+--------------+
+|    101 | Amit     | 60000.00 |    642000.00 |
+|    102 | Rahul    | 45000.00 |    642000.00 |
+|    103 | Neha     | 75000.00 |    642000.00 |
+|    104 | Priya    | 50000.00 |    642000.00 |
+|    105 | Karan    | 40000.00 |    642000.00 |
+|    106 | Sneha    | 65000.00 |    642000.00 |
+|    107 | Ravi     | 35000.00 |    642000.00 |
+|    108 | Ankit    | 55000.00 |    642000.00 |
+|    109 | Meera    | 60000.00 |    642000.00 |
+|    110 | Arjun    | 55000.00 |    642000.00 |
+|    111 | Pooja    | 50000.00 |    642000.00 |
+|    112 | Vikas    | 52000.00 |    642000.00 |
++--------+----------+----------+--------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        AVG(Salary) OVER (
+    ->            PARTITION BY Department
+    ->        ) AS Dept_Avg_Salary
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+-----------------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Avg_Salary |
++--------+----------+------------+----------+-----------------+
+|    104 | Priya    | HR         | 50000.00 |    51250.000000 |
+|    105 | Karan    | HR         | 40000.00 |    51250.000000 |
+|    106 | Sneha    | HR         | 65000.00 |    51250.000000 |
+|    111 | Pooja    | HR         | 50000.00 |    51250.000000 |
+|    101 | Amit     | IT         | 60000.00 |    58400.000000 |
+|    102 | Rahul    | IT         | 45000.00 |    58400.000000 |
+|    103 | Neha     | IT         | 75000.00 |    58400.000000 |
+|    109 | Meera    | IT         | 60000.00 |    58400.000000 |
+|    112 | Vikas    | IT         | 52000.00 |    58400.000000 |
+|    107 | Ravi     | Sales      | 35000.00 |    48333.333333 |
+|    108 | Ankit    | Sales      | 55000.00 |    48333.333333 |
+|    110 | Arjun    | Sales      | 55000.00 |    48333.333333 |
++--------+----------+------------+----------+-----------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        MAX(Salary) OVER (
+    ->            PARTITION BY Department
+    ->        ) AS Dept_Max,
+    ->        MIN(Salary) OVER (
+    ->            PARTITION BY Department
+    ->        ) AS Dept_Min
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+----------+----------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Max | Dept_Min |
++--------+----------+------------+----------+----------+----------+
+|    104 | Priya    | HR         | 50000.00 | 65000.00 | 40000.00 |
+|    105 | Karan    | HR         | 40000.00 | 65000.00 | 40000.00 |
+|    106 | Sneha    | HR         | 65000.00 | 65000.00 | 40000.00 |
+|    111 | Pooja    | HR         | 50000.00 | 65000.00 | 40000.00 |
+|    101 | Amit     | IT         | 60000.00 | 75000.00 | 45000.00 |
+|    102 | Rahul    | IT         | 45000.00 | 75000.00 | 45000.00 |
+|    103 | Neha     | IT         | 75000.00 | 75000.00 | 45000.00 |
+|    109 | Meera    | IT         | 60000.00 | 75000.00 | 45000.00 |
+|    112 | Vikas    | IT         | 52000.00 | 75000.00 | 45000.00 |
+|    107 | Ravi     | Sales      | 35000.00 | 55000.00 | 35000.00 |
+|    108 | Ankit    | Sales      | 55000.00 | 55000.00 | 35000.00 |
+|    110 | Arjun    | Sales      | 55000.00 | 55000.00 | 35000.00 |
++--------+----------+------------+----------+----------+----------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        SUM(Salary) OVER (
+    ->            PARTITION BY Department
+    ->        ) AS Dept_Total,
+    ->        ROUND(
+    ->            100.0 * Salary /
+    ->            SUM(Salary) OVER (PARTITION BY Department), 2
+    ->        ) AS Contribution_Percent
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+------------+----------------------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Total | Contribution_Percent |
++--------+----------+------------+----------+------------+----------------------+
+|    104 | Priya    | HR         | 50000.00 |  205000.00 |                24.39 |
+|    105 | Karan    | HR         | 40000.00 |  205000.00 |                19.51 |
+|    106 | Sneha    | HR         | 65000.00 |  205000.00 |                31.71 |
+|    111 | Pooja    | HR         | 50000.00 |  205000.00 |                24.39 |
+|    101 | Amit     | IT         | 60000.00 |  292000.00 |                20.55 |
+|    102 | Rahul    | IT         | 45000.00 |  292000.00 |                15.41 |
+|    103 | Neha     | IT         | 75000.00 |  292000.00 |                25.68 |
+|    109 | Meera    | IT         | 60000.00 |  292000.00 |                20.55 |
+|    112 | Vikas    | IT         | 52000.00 |  292000.00 |                17.81 |
+|    107 | Ravi     | Sales      | 35000.00 |  145000.00 |                24.14 |
+|    108 | Ankit    | Sales      | 55000.00 |  145000.00 |                37.93 |
+|    110 | Arjun    | Sales      | 55000.00 |  145000.00 |                37.93 |
++--------+----------+------------+----------+------------+----------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department,
+    ->        COUNT(*) OVER (
+    ->            PARTITION BY Department
+    ->        ) AS Dept_Employee_Count
+    -> FROM EMPLOYEE;
++--------+----------+------------+---------------------+
+| Emp_ID | Emp_Name | Department | Dept_Employee_Count |
++--------+----------+------------+---------------------+
+|    104 | Priya    | HR         |                   4 |
+|    105 | Karan    | HR         |                   4 |
+|    106 | Sneha    | HR         |                   4 |
+|    111 | Pooja    | HR         |                   4 |
+|    101 | Amit     | IT         |                   5 |
+|    102 | Rahul    | IT         |                   5 |
+|    103 | Neha     | IT         |                   5 |
+|    109 | Meera    | IT         |                   5 |
+|    112 | Vikas    | IT         |                   5 |
+|    107 | Ravi     | Sales      |                   3 |
+|    108 | Ankit    | Sales      |                   3 |
+|    110 | Arjun    | Sales      |                   3 |
++--------+----------+------------+---------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        LAG(Salary) OVER (
+    ->            ORDER BY Emp_ID
+    ->        ) AS Previous_Salary
+    -> FROM EMPLOYEE;
++--------+----------+----------+-----------------+
+| Emp_ID | Emp_Name | Salary   | Previous_Salary |
++--------+----------+----------+-----------------+
+|    101 | Amit     | 60000.00 |            NULL |
+|    102 | Rahul    | 45000.00 |        60000.00 |
+|    103 | Neha     | 75000.00 |        45000.00 |
+|    104 | Priya    | 50000.00 |        75000.00 |
+|    105 | Karan    | 40000.00 |        50000.00 |
+|    106 | Sneha    | 65000.00 |        40000.00 |
+|    107 | Ravi     | 35000.00 |        65000.00 |
+|    108 | Ankit    | 55000.00 |        35000.00 |
+|    109 | Meera    | 60000.00 |        55000.00 |
+|    110 | Arjun    | 55000.00 |        60000.00 |
+|    111 | Pooja    | 50000.00 |        55000.00 |
+|    112 | Vikas    | 52000.00 |        50000.00 |
++--------+----------+----------+-----------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        LEAD(Salary) OVER (
+    ->            ORDER BY Emp_ID
+    ->        ) AS Next_Salary
+    -> FROM EMPLOYEE;
++--------+----------+----------+-------------+
+| Emp_ID | Emp_Name | Salary   | Next_Salary |
++--------+----------+----------+-------------+
+|    101 | Amit     | 60000.00 |    45000.00 |
+|    102 | Rahul    | 45000.00 |    75000.00 |
+|    103 | Neha     | 75000.00 |    50000.00 |
+|    104 | Priya    | 50000.00 |    40000.00 |
+|    105 | Karan    | 40000.00 |    65000.00 |
+|    106 | Sneha    | 65000.00 |    35000.00 |
+|    107 | Ravi     | 35000.00 |    55000.00 |
+|    108 | Ankit    | 55000.00 |    60000.00 |
+|    109 | Meera    | 60000.00 |    55000.00 |
+|    110 | Arjun    | 55000.00 |    50000.00 |
+|    111 | Pooja    | 50000.00 |    52000.00 |
+|    112 | Vikas    | 52000.00 |        NULL |
++--------+----------+----------+-------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        LAG(Salary) OVER (ORDER BY Emp_ID) AS Previous_Salary,
+    ->        Salary - LAG(Salary) OVER (
+    ->            ORDER BY Emp_ID
+    ->        ) AS Salary_Difference
+    -> FROM EMPLOYEE;
++--------+----------+----------+-----------------+-------------------+
+| Emp_ID | Emp_Name | Salary   | Previous_Salary | Salary_Difference |
++--------+----------+----------+-----------------+-------------------+
+|    101 | Amit     | 60000.00 |            NULL |              NULL |
+|    102 | Rahul    | 45000.00 |        60000.00 |         -15000.00 |
+|    103 | Neha     | 75000.00 |        45000.00 |          30000.00 |
+|    104 | Priya    | 50000.00 |        75000.00 |         -25000.00 |
+|    105 | Karan    | 40000.00 |        50000.00 |         -10000.00 |
+|    106 | Sneha    | 65000.00 |        40000.00 |          25000.00 |
+|    107 | Ravi     | 35000.00 |        65000.00 |         -30000.00 |
+|    108 | Ankit    | 55000.00 |        35000.00 |          20000.00 |
+|    109 | Meera    | 60000.00 |        55000.00 |           5000.00 |
+|    110 | Arjun    | 55000.00 |        60000.00 |          -5000.00 |
+|    111 | Pooja    | 50000.00 |        55000.00 |          -5000.00 |
+|    112 | Vikas    | 52000.00 |        50000.00 |           2000.00 |
++--------+----------+----------+-----------------+-------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        LEAD(Salary) OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Salary, Emp_ID
+    ->        ) AS Next_Salary_In_Dept
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+---------------------+
+| Emp_ID | Emp_Name | Department | Salary   | Next_Salary_In_Dept |
++--------+----------+------------+----------+---------------------+
+|    105 | Karan    | HR         | 40000.00 |            50000.00 |
+|    104 | Priya    | HR         | 50000.00 |            50000.00 |
+|    111 | Pooja    | HR         | 50000.00 |            65000.00 |
+|    106 | Sneha    | HR         | 65000.00 |                NULL |
+|    102 | Rahul    | IT         | 45000.00 |            52000.00 |
+|    112 | Vikas    | IT         | 52000.00 |            60000.00 |
+|    101 | Amit     | IT         | 60000.00 |            60000.00 |
+|    109 | Meera    | IT         | 60000.00 |            75000.00 |
+|    103 | Neha     | IT         | 75000.00 |                NULL |
+|    107 | Ravi     | Sales      | 35000.00 |            55000.00 |
+|    108 | Ankit    | Sales      | 55000.00 |            55000.00 |
+|    110 | Arjun    | Sales      | 55000.00 |                NULL |
++--------+----------+------------+----------+---------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        LAG(Salary)  OVER (ORDER BY Emp_ID) AS Previous_Salary,
+    ->        LEAD(Salary) OVER (ORDER BY Emp_ID) AS Next_Salary
+    -> FROM EMPLOYEE;
++--------+----------+----------+-----------------+-------------+
+| Emp_ID | Emp_Name | Salary   | Previous_Salary | Next_Salary |
++--------+----------+----------+-----------------+-------------+
+|    101 | Amit     | 60000.00 |            NULL |    45000.00 |
+|    102 | Rahul    | 45000.00 |        60000.00 |    75000.00 |
+|    103 | Neha     | 75000.00 |        45000.00 |    50000.00 |
+|    104 | Priya    | 50000.00 |        75000.00 |    40000.00 |
+|    105 | Karan    | 40000.00 |        50000.00 |    65000.00 |
+|    106 | Sneha    | 65000.00 |        40000.00 |    35000.00 |
+|    107 | Ravi     | 35000.00 |        65000.00 |    55000.00 |
+|    108 | Ankit    | 55000.00 |        35000.00 |    60000.00 |
+|    109 | Meera    | 60000.00 |        55000.00 |    55000.00 |
+|    110 | Arjun    | 55000.00 |        60000.00 |    50000.00 |
+|    111 | Pooja    | 50000.00 |        55000.00 |    52000.00 |
+|    112 | Vikas    | 52000.00 |        50000.00 |        NULL |
++--------+----------+----------+-----------------+-------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        FIRST_VALUE(Emp_Name) OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Salary DESC, Emp_ID
+    ->        ) AS Highest_Paid_Employee
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+-----------------------+
+| Emp_ID | Emp_Name | Department | Salary   | Highest_Paid_Employee |
++--------+----------+------------+----------+-----------------------+
+|    106 | Sneha    | HR         | 65000.00 | Sneha                 |
+|    104 | Priya    | HR         | 50000.00 | Sneha                 |
+|    111 | Pooja    | HR         | 50000.00 | Sneha                 |
+|    105 | Karan    | HR         | 40000.00 | Sneha                 |
+|    103 | Neha     | IT         | 75000.00 | Neha                  |
+|    101 | Amit     | IT         | 60000.00 | Neha                  |
+|    109 | Meera    | IT         | 60000.00 | Neha                  |
+|    112 | Vikas    | IT         | 52000.00 | Neha                  |
+|    102 | Rahul    | IT         | 45000.00 | Neha                  |
+|    108 | Ankit    | Sales      | 55000.00 | Ankit                 |
+|    110 | Arjun    | Sales      | 55000.00 | Ankit                 |
+|    107 | Ravi     | Sales      | 35000.00 | Ankit                 |
++--------+----------+------------+----------+-----------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        LAST_VALUE(Emp_Name) OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Salary DESC, Emp_ID
+    ->            ROWS BETWEEN UNBOUNDED PRECEDING
+    ->                     AND UNBOUNDED FOLLOWING
+    ->        ) AS Lowest_Paid_Employee
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+----------------------+
+| Emp_ID | Emp_Name | Department | Salary   | Lowest_Paid_Employee |
++--------+----------+------------+----------+----------------------+
+|    106 | Sneha    | HR         | 65000.00 | Karan                |
+|    104 | Priya    | HR         | 50000.00 | Karan                |
+|    111 | Pooja    | HR         | 50000.00 | Karan                |
+|    105 | Karan    | HR         | 40000.00 | Karan                |
+|    103 | Neha     | IT         | 75000.00 | Rahul                |
+|    101 | Amit     | IT         | 60000.00 | Rahul                |
+|    109 | Meera    | IT         | 60000.00 | Rahul                |
+|    112 | Vikas    | IT         | 52000.00 | Rahul                |
+|    102 | Rahul    | IT         | 45000.00 | Rahul                |
+|    108 | Ankit    | Sales      | 55000.00 | Ravi                 |
+|    110 | Arjun    | Sales      | 55000.00 | Ravi                 |
+|    107 | Ravi     | Sales      | 35000.00 | Ravi                 |
++--------+----------+------------+----------+----------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        NTILE(4) OVER (
+    ->            ORDER BY Salary DESC, Emp_ID
+    ->        ) AS Salary_Group
+    -> FROM EMPLOYEE;
++--------+----------+----------+--------------+
+| Emp_ID | Emp_Name | Salary   | Salary_Group |
++--------+----------+----------+--------------+
+|    103 | Neha     | 75000.00 |            1 |
+|    106 | Sneha    | 65000.00 |            1 |
+|    101 | Amit     | 60000.00 |            1 |
+|    109 | Meera    | 60000.00 |            2 |
+|    108 | Ankit    | 55000.00 |            2 |
+|    110 | Arjun    | 55000.00 |            2 |
+|    112 | Vikas    | 52000.00 |            3 |
+|    104 | Priya    | 50000.00 |            3 |
+|    111 | Pooja    | 50000.00 |            3 |
+|    102 | Rahul    | 45000.00 |            4 |
+|    105 | Karan    | 40000.00 |            4 |
+|    107 | Ravi     | 35000.00 |            4 |
++--------+----------+----------+--------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        PERCENT_RANK() OVER (
+    ->            ORDER BY Salary DESC
+    ->        ) AS `Percent_Rank`
+    -> FROM EMPLOYEE;
++--------+----------+----------+---------------------+
+| Emp_ID | Emp_Name | Salary   | Percent_Rank        |
++--------+----------+----------+---------------------+
+|    103 | Neha     | 75000.00 |                   0 |
+|    106 | Sneha    | 65000.00 | 0.09090909090909091 |
+|    101 | Amit     | 60000.00 | 0.18181818181818182 |
+|    109 | Meera    | 60000.00 | 0.18181818181818182 |
+|    108 | Ankit    | 55000.00 | 0.36363636363636365 |
+|    110 | Arjun    | 55000.00 | 0.36363636363636365 |
+|    112 | Vikas    | 52000.00 |  0.5454545454545454 |
+|    104 | Priya    | 50000.00 |  0.6363636363636364 |
+|    111 | Pooja    | 50000.00 |  0.6363636363636364 |
+|    102 | Rahul    | 45000.00 |  0.8181818181818182 |
+|    105 | Karan    | 40000.00 |  0.9090909090909091 |
+|    107 | Ravi     | 35000.00 |                   1 |
++--------+----------+----------+---------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        CUME_DIST() OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Salary
+    ->        ) AS Cumulative_Distribution
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+-------------------------+
+| Emp_ID | Emp_Name | Department | Salary   | Cumulative_Distribution |
++--------+----------+------------+----------+-------------------------+
+|    105 | Karan    | HR         | 40000.00 |                    0.25 |
+|    104 | Priya    | HR         | 50000.00 |                    0.75 |
+|    111 | Pooja    | HR         | 50000.00 |                    0.75 |
+|    106 | Sneha    | HR         | 65000.00 |                       1 |
+|    102 | Rahul    | IT         | 45000.00 |                     0.2 |
+|    112 | Vikas    | IT         | 52000.00 |                     0.4 |
+|    101 | Amit     | IT         | 60000.00 |                     0.8 |
+|    109 | Meera    | IT         | 60000.00 |                     0.8 |
+|    103 | Neha     | IT         | 75000.00 |                       1 |
+|    107 | Ravi     | Sales      | 35000.00 |      0.3333333333333333 |
+|    108 | Ankit    | Sales      | 55000.00 |                       1 |
+|    110 | Arjun    | Sales      | 55000.00 |                       1 |
++--------+----------+------------+----------+-------------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        SUM(Salary) OVER (
+    ->            ORDER BY Emp_ID
+    ->            ROWS BETWEEN UNBOUNDED PRECEDING
+    ->                     AND CURRENT ROW
+    ->        ) AS Running_Total
+    -> FROM EMPLOYEE;
++--------+----------+----------+---------------+
+| Emp_ID | Emp_Name | Salary   | Running_Total |
++--------+----------+----------+---------------+
+|    101 | Amit     | 60000.00 |      60000.00 |
+|    102 | Rahul    | 45000.00 |     105000.00 |
+|    103 | Neha     | 75000.00 |     180000.00 |
+|    104 | Priya    | 50000.00 |     230000.00 |
+|    105 | Karan    | 40000.00 |     270000.00 |
+|    106 | Sneha    | 65000.00 |     335000.00 |
+|    107 | Ravi     | 35000.00 |     370000.00 |
+|    108 | Ankit    | 55000.00 |     425000.00 |
+|    109 | Meera    | 60000.00 |     485000.00 |
+|    110 | Arjun    | 55000.00 |     540000.00 |
+|    111 | Pooja    | 50000.00 |     590000.00 |
+|    112 | Vikas    | 52000.00 |     642000.00 |
++--------+----------+----------+---------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        SUM(Salary) OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Emp_ID
+    ->            ROWS BETWEEN UNBOUNDED PRECEDING
+    ->                     AND CURRENT ROW
+    ->        ) AS Dept_Running_Total
+    -> FROM EMPLOYEE;
++--------+----------+------------+----------+--------------------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Running_Total |
++--------+----------+------------+----------+--------------------+
+|    104 | Priya    | HR         | 50000.00 |           50000.00 |
+|    105 | Karan    | HR         | 40000.00 |           90000.00 |
+|    106 | Sneha    | HR         | 65000.00 |          155000.00 |
+|    111 | Pooja    | HR         | 50000.00 |          205000.00 |
+|    101 | Amit     | IT         | 60000.00 |           60000.00 |
+|    102 | Rahul    | IT         | 45000.00 |          105000.00 |
+|    103 | Neha     | IT         | 75000.00 |          180000.00 |
+|    109 | Meera    | IT         | 60000.00 |          240000.00 |
+|    112 | Vikas    | IT         | 52000.00 |          292000.00 |
+|    107 | Ravi     | Sales      | 35000.00 |           35000.00 |
+|    108 | Ankit    | Sales      | 55000.00 |           90000.00 |
+|    110 | Arjun    | Sales      | 55000.00 |          145000.00 |
++--------+----------+------------+----------+--------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        SUM(Salary) OVER (
+    ->            ORDER BY Emp_ID
+    ->            ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+    ->        ) AS Current_And_Previous_Total
+    -> FROM EMPLOYEE;
++--------+----------+----------+----------------------------+
+| Emp_ID | Emp_Name | Salary   | Current_And_Previous_Total |
++--------+----------+----------+----------------------------+
+|    101 | Amit     | 60000.00 |                   60000.00 |
+|    102 | Rahul    | 45000.00 |                  105000.00 |
+|    103 | Neha     | 75000.00 |                  120000.00 |
+|    104 | Priya    | 50000.00 |                  125000.00 |
+|    105 | Karan    | 40000.00 |                   90000.00 |
+|    106 | Sneha    | 65000.00 |                  105000.00 |
+|    107 | Ravi     | 35000.00 |                  100000.00 |
+|    108 | Ankit    | 55000.00 |                   90000.00 |
+|    109 | Meera    | 60000.00 |                  115000.00 |
+|    110 | Arjun    | 55000.00 |                  115000.00 |
+|    111 | Pooja    | 50000.00 |                  105000.00 |
+|    112 | Vikas    | 52000.00 |                  102000.00 |
++--------+----------+----------+----------------------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Salary,
+    ->        AVG(Salary) OVER (
+    ->            ORDER BY Emp_ID
+    ->            ROWS BETWEEN 1 PRECEDING AND CURRENT ROW
+    ->        ) AS Moving_Average
+    -> FROM EMPLOYEE;
++--------+----------+----------+----------------+
+| Emp_ID | Emp_Name | Salary   | Moving_Average |
++--------+----------+----------+----------------+
+|    101 | Amit     | 60000.00 |   60000.000000 |
+|    102 | Rahul    | 45000.00 |   52500.000000 |
+|    103 | Neha     | 75000.00 |   60000.000000 |
+|    104 | Priya    | 50000.00 |   62500.000000 |
+|    105 | Karan    | 40000.00 |   45000.000000 |
+|    106 | Sneha    | 65000.00 |   52500.000000 |
+|    107 | Ravi     | 35000.00 |   50000.000000 |
+|    108 | Ankit    | 55000.00 |   45000.000000 |
+|    109 | Meera    | 60000.00 |   57500.000000 |
+|    110 | Arjun    | 55000.00 |   57500.000000 |
+|    111 | Pooja    | 50000.00 |   52500.000000 |
+|    112 | Vikas    | 52000.00 |   51000.000000 |
++--------+----------+----------+----------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        Dept_Avg,
+    ->        CASE
+    ->            WHEN Salary > Dept_Avg THEN 'Above Average'
+    ->            WHEN Salary < Dept_Avg THEN 'Below Average'
+    ->            ELSE 'Equal to Average'
+    ->        END AS Salary_Status
+    -> FROM (
+    ->     SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->            AVG(Salary) OVER (
+    ->                PARTITION BY Department
+    ->            ) AS Dept_Avg
+    ->     FROM EMPLOYEE
+    -> ) AS T;
++--------+----------+------------+----------+--------------+---------------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Avg     | Salary_Status |
++--------+----------+------------+----------+--------------+---------------+
+|    104 | Priya    | HR         | 50000.00 | 51250.000000 | Below Average |
+|    105 | Karan    | HR         | 40000.00 | 51250.000000 | Below Average |
+|    106 | Sneha    | HR         | 65000.00 | 51250.000000 | Above Average |
+|    111 | Pooja    | HR         | 50000.00 | 51250.000000 | Below Average |
+|    101 | Amit     | IT         | 60000.00 | 58400.000000 | Above Average |
+|    102 | Rahul    | IT         | 45000.00 | 58400.000000 | Below Average |
+|    103 | Neha     | IT         | 75000.00 | 58400.000000 | Above Average |
+|    109 | Meera    | IT         | 60000.00 | 58400.000000 | Above Average |
+|    112 | Vikas    | IT         | 52000.00 | 58400.000000 | Below Average |
+|    107 | Ravi     | Sales      | 35000.00 | 48333.333333 | Below Average |
+|    108 | Ankit    | Sales      | 55000.00 | 48333.333333 | Above Average |
+|    110 | Arjun    | Sales      | 55000.00 | 48333.333333 | Above Average |
++--------+----------+------------+----------+--------------+---------------+
+12 rows in set (0.00 sec)
+
+mysql> 
+mysql> WITH Ranked AS (
+    ->     SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->            DENSE_RANK() OVER (
+    ->                PARTITION BY Department
+    ->                ORDER BY Salary DESC
+    ->            ) AS Salary_Rank
+    ->     FROM EMPLOYEE
+    -> )
+    -> SELECT Emp_ID, Emp_Name, Department, Salary
+    -> FROM Ranked
+    -> WHERE Salary_Rank = 1;
++--------+----------+------------+----------+
+| Emp_ID | Emp_Name | Department | Salary   |
++--------+----------+------------+----------+
+|    106 | Sneha    | HR         | 65000.00 |
+|    103 | Neha     | IT         | 75000.00 |
+|    108 | Ankit    | Sales      | 55000.00 |
+|    110 | Arjun    | Sales      | 55000.00 |
++--------+----------+------------+----------+
+4 rows in set (0.00 sec)
+
+mysql> 
+mysql> WITH DeptSalary AS (
+    ->     SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->            AVG(Salary) OVER (
+    ->                PARTITION BY Department
+    ->            ) AS Dept_Avg
+    ->     FROM EMPLOYEE
+    -> )
+    -> SELECT Emp_ID, Emp_Name, Department, Salary, Dept_Avg
+    -> FROM DeptSalary
+    -> WHERE Salary > Dept_Avg;
++--------+----------+------------+----------+--------------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Avg     |
++--------+----------+------------+----------+--------------+
+|    106 | Sneha    | HR         | 65000.00 | 51250.000000 |
+|    101 | Amit     | IT         | 60000.00 | 58400.000000 |
+|    103 | Neha     | IT         | 75000.00 | 58400.000000 |
+|    109 | Meera    | IT         | 60000.00 | 58400.000000 |
+|    108 | Ankit    | Sales      | 55000.00 | 48333.333333 |
+|    110 | Arjun    | Sales      | 55000.00 | 48333.333333 |
++--------+----------+------------+----------+--------------+
+6 rows in set (0.00 sec)
+
+mysql> 
+mysql> WITH Ranked AS (
+    ->     SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->            DENSE_RANK() OVER (
+    ->                PARTITION BY Department
+    ->                ORDER BY Salary DESC
+    ->            ) AS Salary_Rank
+    ->     FROM EMPLOYEE
+    -> )
+    -> SELECT Emp_ID, Emp_Name, Department, Salary, Salary_Rank
+    -> FROM Ranked
+    -> WHERE Salary_Rank <= 2
+    -> ORDER BY Department, Salary_Rank, Emp_ID;
++--------+----------+------------+----------+-------------+
+| Emp_ID | Emp_Name | Department | Salary   | Salary_Rank |
++--------+----------+------------+----------+-------------+
+|    106 | Sneha    | HR         | 65000.00 |           1 |
+|    104 | Priya    | HR         | 50000.00 |           2 |
+|    111 | Pooja    | HR         | 50000.00 |           2 |
+|    103 | Neha     | IT         | 75000.00 |           1 |
+|    101 | Amit     | IT         | 60000.00 |           2 |
+|    109 | Meera    | IT         | 60000.00 |           2 |
+|    108 | Ankit    | Sales      | 55000.00 |           1 |
+|    110 | Arjun    | Sales      | 55000.00 |           1 |
+|    107 | Ravi     | Sales      | 35000.00 |           2 |
++--------+----------+------------+----------+-------------+
+9 rows in set (0.00 sec)
+
+mysql> 
+mysql> WITH Ranked AS (
+    ->     SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->            DENSE_RANK() OVER (
+    ->                PARTITION BY Department
+    ->                ORDER BY Salary DESC
+    ->            ) AS High_Rank,
+    ->            DENSE_RANK() OVER (
+    ->                PARTITION BY Department
+    ->                ORDER BY Salary ASC
+    ->            ) AS Low_Rank
+    ->     FROM EMPLOYEE
+    -> )
+    -> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        CASE
+    ->            WHEN High_Rank = 1 AND Low_Rank = 1 THEN 'Highest and Lowest'
+    ->            WHEN High_Rank = 1 THEN 'Highest'
+    ->            WHEN Low_Rank = 1 THEN 'Lowest'
+    ->        END AS Salary_Position
+    -> FROM Ranked
+    -> WHERE High_Rank = 1 OR Low_Rank = 1
+    -> ORDER BY Department, Salary DESC;
++--------+----------+------------+----------+-----------------+
+| Emp_ID | Emp_Name | Department | Salary   | Salary_Position |
++--------+----------+------------+----------+-----------------+
+|    106 | Sneha    | HR         | 65000.00 | Highest         |
+|    105 | Karan    | HR         | 40000.00 | Lowest          |
+|    103 | Neha     | IT         | 75000.00 | Highest         |
+|    102 | Rahul    | IT         | 45000.00 | Lowest          |
+|    108 | Ankit    | Sales      | 55000.00 | Highest         |
+|    110 | Arjun    | Sales      | 55000.00 | Highest         |
+|    107 | Ravi     | Sales      | 35000.00 | Lowest          |
++--------+----------+------------+----------+-----------------+
+7 rows in set (0.00 sec)
+
+mysql> 
+mysql> SELECT Emp_ID, Emp_Name, Department, Salary,
+    ->        AVG(Salary) OVER (
+    ->            PARTITION BY Department
+    ->        ) AS Dept_Average,
+    ->        MAX(Salary) OVER (
+    ->            PARTITION BY Department
+    ->        ) AS Dept_Maximum,
+    ->        DENSE_RANK() OVER (
+    ->            PARTITION BY Department
+    ->            ORDER BY Salary DESC
+    ->        ) AS Dept_Rank,
+    ->        ROUND(
+    ->            Salary - AVG(Salary) OVER (
+    ->                PARTITION BY Department
+    ->            ), 2
+    ->        ) AS Difference_From_Average
+    -> FROM EMPLOYEE
+    -> ORDER BY Department, Dept_Rank, Emp_ID;
++--------+----------+------------+----------+--------------+--------------+-----------+-------------------------+
+| Emp_ID | Emp_Name | Department | Salary   | Dept_Average | Dept_Maximum | Dept_Rank | Difference_From_Average |
++--------+----------+------------+----------+--------------+--------------+-----------+-------------------------+
+|    106 | Sneha    | HR         | 65000.00 | 51250.000000 |     65000.00 |         1 |                13750.00 |
+|    104 | Priya    | HR         | 50000.00 | 51250.000000 |     65000.00 |         2 |                -1250.00 |
+|    111 | Pooja    | HR         | 50000.00 | 51250.000000 |     65000.00 |         2 |                -1250.00 |
+|    105 | Karan    | HR         | 40000.00 | 51250.000000 |     65000.00 |         3 |               -11250.00 |
+|    103 | Neha     | IT         | 75000.00 | 58400.000000 |     75000.00 |         1 |                16600.00 |
+|    101 | Amit     | IT         | 60000.00 | 58400.000000 |     75000.00 |         2 |                 1600.00 |
+|    109 | Meera    | IT         | 60000.00 | 58400.000000 |     75000.00 |         2 |                 1600.00 |
+|    112 | Vikas    | IT         | 52000.00 | 58400.000000 |     75000.00 |         3 |                -6400.00 |
+|    102 | Rahul    | IT         | 45000.00 | 58400.000000 |     75000.00 |         4 |               -13400.00 |
+|    108 | Ankit    | Sales      | 55000.00 | 48333.333333 |     55000.00 |         1 |                 6666.67 |
+|    110 | Arjun    | Sales      | 55000.00 | 48333.333333 |     55000.00 |         1 |                 6666.67 |
+|    107 | Ravi     | Sales      | 35000.00 | 48333.333333 |     55000.00 |         2 |               -13333.33 |
++--------+----------+------------+----------+--------------+--------------+-----------+-------------------------+
+12 rows in set (0.00 sec)
+
+mysql> exit
